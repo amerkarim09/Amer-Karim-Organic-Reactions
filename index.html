@@ -21,6 +21,8 @@ button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0
 table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
 th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
 td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+td.en{direction:ltr;text-align:right}
+td.ar{direction:rtl;text-align:right}
 .err{color:var(--warn);font-weight:600}
 .big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
 footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
@@ -75,7 +77,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
 </main>
 <script src="lib.js"></script>
 <script>
-function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function row(t, v, cls) { return '<tr><th>' + t + '</th><td class="' + (cls || "num") + '">' + v + '</td></tr>'; }
 function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
 function v(id) { return document.getElementById(id).value; }
 
@@ -83,9 +85,9 @@ function runReact() {
   try {
     var r = OrganicReactions.react(v('from'), v('with'));
     document.getElementById('rout').innerHTML = '<table>' +
-      row('نوع التفاعل', r.typeAr + ' (' + r.type + ')') +
-      row('الناتج', r.product) +
-      row('الظروف', r.conditions) + '</table>' +
+      row('نوع التفاعل', r.typeAr + ' (' + r.type + ')', 'ar') +
+      row('الناتج', r.product, 'en') +
+      row('الظروف', r.conditions, 'en') + '</table>' +
       '<div class="big">' + r.equation + '</div>';
   } catch (e) { fail('rout', e); }
 }
@@ -93,7 +95,7 @@ function runReact() {
 function runAll() {
   try {
     var rows = OrganicReactions.allFor(v('one')).map(function (r) {
-      return '<tr><td>' + r.with + '</td><td>' + r.typeAr + '</td><td>' + r.product + '</td><td class="num">' + r.equation + '</td></tr>';
+      return '<tr><td class="en">' + r.with + '</td><td>' + r.typeAr + '</td><td class="en">' + r.product + '</td><td class="num">' + r.equation + '</td></tr>';
     }).join('');
     document.getElementById('aout').innerHTML = '<table><tr><th>الكاشف</th><th>النوع</th><th>الناتج</th><th>المعادلة</th></tr>' + rows + '</table>';
   } catch (e) { fail('aout', e); }
@@ -102,7 +104,7 @@ function runAll() {
 function runType() {
   try {
     var rows = OrganicReactions.byType(v('type')).map(function (r) {
-      return '<tr><td>' + r.from + '</td><td>' + r.with + '</td><td>' + r.product + '</td><td>' + r.conditions + '</td></tr>';
+      return '<tr><td class="en">' + r.from + '</td><td class="en">' + r.with + '</td><td class="en">' + r.product + '</td><td class="en">' + r.conditions + '</td></tr>';
     }).join('');
     document.getElementById('tout').innerHTML = '<table><tr><th>المادة</th><th>الكاشف</th><th>الناتج</th><th>الظروف</th></tr>' + rows + '</table>';
   } catch (e) { fail('tout', e); }
