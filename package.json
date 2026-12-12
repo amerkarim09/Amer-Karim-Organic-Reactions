@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-organic-reactions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Organic reactions by Amer Karim: what an organic substance gives with a reagent, the type of reaction, the product, the conditions and the equation",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

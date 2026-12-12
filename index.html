@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Organic Reactions</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Organic Reactions</h1>
+  <p>المادة العضوية مع الكاشف: نوع التفاعل، والناتج، والظروف، والمعادلة</p>
+</header>
+<main>
+<section>
+  <h2>1) مادة + كاشف</h2>
+  <div class="grid">
+    <div><label for="from">المادة</label>
+      <select id="from">
+        <option>ethene</option><option>ethane</option><option>methane</option>
+        <option>ethanol</option><option>glucose</option>
+      </select>
+    </div>
+    <div><label for="with">الكاشف</label>
+      <select id="with">
+        <option>hydrogen</option><option>bromine</option><option>hydrogen bromide</option>
+        <option>water</option><option>itself</option><option>chlorine</option>
+        <option>oxygen</option><option>ethanoic acid</option><option>concentrated sulfuric acid</option>
+        <option>yeast</option><option>acidified potassium manganate seven</option>
+      </select>
+    </div>
+  </div>
+  <p class="hint">لو التفاعل مش في الجدول، الموقع هيقولك إنه مش محفوظ بدل ما يخمّن.</p>
+  <p style="margin-top:12px"><button onclick="runReact()">احسب</button></p>
+  <div id="rout"></div>
+</section>
+
+<section>
+  <h2>2) كل تفاعلات مادة</h2>
+  <div class="grid">
+    <div><label for="one">المادة</label><input id="one" value="ethene"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runAll()">اعرض</button></p>
+  <div id="aout"></div>
+</section>
+
+<section>
+  <h2>3) كل تفاعلات نوع معين</h2>
+  <div class="grid">
+    <div><label for="type">النوع بالإنجليزي</label><input id="type" value="addition"></div>
+  </div>
+  <p class="hint">addition, substitution, oxidation, esterification, dehydration, fermentation, combustion, hydration, addition polymerisation.</p>
+  <p style="margin-top:12px"><button onclick="runType()">اعرض</button></p>
+  <div id="tout"></div>
+</section>
+<footer>Amer Karim · تفاعلات الكيمياء العضوية · الظروف مكتوبة مع كل تفاعل</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function v(id) { return document.getElementById(id).value; }
+
+function runReact() {
+  try {
+    var r = OrganicReactions.react(v('from'), v('with'));
+    document.getElementById('rout').innerHTML = '<table>' +
+      row('نوع التفاعل', r.typeAr + ' (' + r.type + ')') +
+      row('الناتج', r.product) +
+      row('الظروف', r.conditions) + '</table>' +
+      '<div class="big">' + r.equation + '</div>';
+  } catch (e) { fail('rout', e); }
+}
+
+function runAll() {
+  try {
+    var rows = OrganicReactions.allFor(v('one')).map(function (r) {
+      return '<tr><td>' + r.with + '</td><td>' + r.typeAr + '</td><td>' + r.product + '</td><td class="num">' + r.equation + '</td></tr>';
+    }).join('');
+    document.getElementById('aout').innerHTML = '<table><tr><th>الكاشف</th><th>النوع</th><th>الناتج</th><th>المعادلة</th></tr>' + rows + '</table>';
+  } catch (e) { fail('aout', e); }
+}
+
+function runType() {
+  try {
+    var rows = OrganicReactions.byType(v('type')).map(function (r) {
+      return '<tr><td>' + r.from + '</td><td>' + r.with + '</td><td>' + r.product + '</td><td>' + r.conditions + '</td></tr>';
+    }).join('');
+    document.getElementById('tout').innerHTML = '<table><tr><th>المادة</th><th>الكاشف</th><th>الناتج</th><th>الظروف</th></tr>' + rows + '</table>';
+  } catch (e) { fail('tout', e); }
+}
+</script>
+</html>
